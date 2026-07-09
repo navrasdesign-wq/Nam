@@ -26,10 +26,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Build du site Astro
-        uses: withastro/action@v3
-        # withastro/action installe les dépendances, lance `astro build`
-        # et téléverse ./dist comme artefact Pages.
+
+      - name: Configurer (et activer) GitHub Pages
+        # enablement: true active automatiquement Pages sur le dépôt via l'API,
+        # sans passer par Settings → Pages. Nécessite la permission `pages: write`.
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Build du site
+        run: npm run build
+
+      - name: Téléverser l'artefact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
 
   deploy:
     needs: build
