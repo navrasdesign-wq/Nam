@@ -1,0 +1,122 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business } from "../data/business.ts";
+
+const services = [
+  {
+    title: "Réceptions & événements",
+    text: "Buffets thaï pour mariages, anniversaires et fêtes de famille.",
+  },
+  {
+    title: "Repas d'entreprise",
+    text: "Plateaux et formules déjeuner livrés pour vos équipes.",
+  },
+  {
+    title: "Plats à emporter",
+    text: "Nos spécialités faites maison, à commander sur réservation.",
+  },
+];
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">Traiteur thaï</p>
+      <h1>{business.name}</h1>
+      <p class="hero-tagline">{business.tagline}</p>
+      <p class="hero-desc">{business.description}</p>
+      <div class="hero-actions">
+        <a href="/menu" class="btn">Découvrir la carte</a>
+        <a href="/contact" class="btn btn-outline">Demander un devis</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Nos prestations</h2>
+      <ul class="cards">
+        {
+          services.map((s) => (
+            <li class="card">
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <div class="container cta-inner">
+      <h2>Un événement à organiser&nbsp;?</h2>
+      <p>Contactez-nous pour composer un menu thaï sur mesure.</p>
+      <a href="/contact" class="btn">Nous contacter</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(160deg, #fff2e8 0%, #ffe3d1 100%);
+    padding-block: clamp(3rem, 8vw, 6rem);
+    text-align: center;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+  }
+  .hero-tagline {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0.5rem 0 1rem;
+  }
+  .hero-desc {
+    max-width: 60ch;
+    margin: 0 auto 2rem;
+    color: var(--color-text-muted);
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    margin-top: 0;
+    color: var(--color-primary);
+  }
+  .cta {
+    background: var(--color-primary);
+    color: #fff;
+    text-align: center;
+  }
+  .cta-inner :global(.btn) {
+    background: #fff;
+    color: var(--color-primary);
+  }
+  .cta h2 {
+    margin-top: 0;
+  }
+</style>

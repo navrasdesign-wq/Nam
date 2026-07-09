@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// ⚠️ Contenu PROVISOIRE : remplacer par la vraie carte, prix et photos.
+const sections = [
+  {
+    name: "Entrées",
+    dishes: [
+      { name: "Nems maison", desc: "Rouleaux frits croustillants, sauce aigre-douce." },
+      { name: "Salade de papaye (Som Tam)", desc: "Papaye verte, cacahuètes, citron vert, piment." },
+      { name: "Soupe Tom Yum", desc: "Bouillon épicé et parfumé à la citronnelle." },
+    ],
+  },
+  {
+    name: "Plats",
+    dishes: [
+      { name: "Pad Thaï", desc: "Nouilles de riz sautées, cacahuètes, œuf, citron vert." },
+      { name: "Curry vert au poulet", desc: "Lait de coco, basilic thaï, légumes de saison." },
+      { name: "Bœuf sauté au basilic", desc: "Basilic thaï, ail, riz jasmin." },
+    ],
+  },
+  {
+    name: "Desserts",
+    dishes: [
+      { name: "Riz gluant à la mangue", desc: "Mangue fraîche, lait de coco." },
+      { name: "Perles de coco", desc: "Douceur tiède au lait de coco." },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Notre carte"
+  description="Découvrez la carte de Nam Thaï Food : entrées, plats et desserts thaïlandais faits maison pour vos événements et repas à emporter."
+>
+  <section class="section">
+    <div class="container">
+      <h1>Notre carte</h1>
+      <p class="intro">
+        Une sélection de nos spécialités thaïlandaises. Menus et buffets
+        personnalisables selon votre événement — n'hésitez pas à nous solliciter.
+      </p>
+
+      {
+        sections.map((section) => (
+          <div class="menu-section">
+            <h2>{section.name}</h2>
+            <ul class="dishes">
+              {section.dishes.map((dish) => (
+                <li class="dish">
+                  <span class="dish-name">{dish.name}</span>
+                  <span class="dish-desc">{dish.desc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <p class="note">
+        Certains plats peuvent être adaptés (végétarien, niveau de piment).
+        <a href="/contact">Contactez-nous</a> pour un menu sur mesure.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    color: var(--color-text-muted);
+    margin-bottom: 2.5rem;
+  }
+  .menu-section {
+    margin-bottom: 2.5rem;
+  }
+  .menu-section h2 {
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-border);
+    padding-bottom: 0.5rem;
+  }
+  .dishes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .dish {
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed var(--color-border);
+  }
+  .dish-name {
+    display: block;
+    font-weight: 700;
+  }
+  .dish-desc {
+    color: var(--color-text-muted);
+  }
+  .note {
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+</style>

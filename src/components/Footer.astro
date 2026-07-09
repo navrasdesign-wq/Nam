@@ -1,0 +1,60 @@
+---
+import { business } from "../data/business.ts";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-brand">{business.name}</p>
+      <p class="footer-muted">{business.tagline}</p>
+    </div>
+    <address class="footer-contact">
+      <p>{business.address.street}, {business.address.postalCode} {business.address.city}</p>
+      <p>
+        <a href={`tel:${business.phone.replace(/\s+/g, "")}`}>{business.phone}</a>
+        {" · "}
+        <a href={`mailto:${business.email}`}>{business.email}</a>
+      </p>
+      <p class="footer-muted">{business.hoursText}</p>
+    </address>
+  </div>
+  <p class="footer-copy">© {year} {business.name}. Tous droits réservés.</p>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-block: 2rem 1rem;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .footer-brand {
+    font-weight: 800;
+    color: var(--color-primary);
+    margin: 0;
+  }
+  .footer-muted {
+    color: var(--color-text-muted);
+    margin: 0.25rem 0 0;
+  }
+  .footer-contact {
+    font-style: normal;
+    line-height: 1.6;
+  }
+  .footer-contact a {
+    color: var(--color-text);
+  }
+  .footer-copy {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    margin: 1.5rem 0 0;
+  }
+</style>

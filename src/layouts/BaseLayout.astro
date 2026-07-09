@@ -1,0 +1,101 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { business } from "../data/business.ts";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Chemin de l'image Open Graph (dans /public), ex: "/og-image.jpg" */
+  image?: string;
+}
+
+const {
+  title,
+  description = business.description,
+  image = "/og-image.jpg",
+} = Astro.props;
+
+// Titre : « Page — Nam Thaï Food ». La page d'accueil garde juste le nom + slogan.
+const pageTitle = title
+  ? `${title} — ${business.name}`
+  : `${business.name} — ${business.tagline}`;
+
+// URL canonique (nécessite `site` dans astro.config.mjs).
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image, Astro.site);
+
+// Données structurées JSON-LD pour le référencement local (schema.org Restaurant).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  name: business.name,
+  description: business.description,
+  servesCuisine: business.cuisine,
+  url: Astro.site?.toString(),
+  telephone: business.phone,
+  email: business.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: business.address.street,
+    postalCode: business.address.postalCode,
+    addressLocality: business.address.city,
+    addressRegion: business.address.region || undefined,
+    addressCountry: business.address.country,
+  },
+  areaServed: business.areaServed,
+  openingHoursSpecification: business.openingHours.map((h) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  sameAs: [business.social.facebook, business.social.instagram].filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO principal -->
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph / réseaux sociaux -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <!-- Données structurées (référencement local) -->
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonLd)}
+    />
+
+    <!-- Navigation sans rechargement complet (View Transitions) -->
+    <ClientRouter />
+  </head>
+  <body>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
