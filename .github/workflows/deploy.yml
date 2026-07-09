@@ -1,0 +1,43 @@
+name: Déploiement GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      # Branche de travail actuelle — permet de tester avant fusion sur main.
+      # À retirer une fois la branche fusionnée dans main.
+      - claude/claude-md-docs-d85jwi
+  workflow_dispatch:
+
+# Permissions nécessaires au déploiement sur Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build du site Astro
+        uses: withastro/action@v3
+        # withastro/action installe les dépendances, lance `astro build`
+        # et téléverse ./dist comme artefact Pages.
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déploiement
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../utils/url.ts";
 
 // ⚠️ Contenu PROVISOIRE : remplacer par la vraie carte, prix et photos.
 const sections = [
@@ -59,7 +60,7 @@ const sections = [
 
       <p class="note">
         Certains plats peuvent être adaptés (végétarien, niveau de piment).
-        <a href="/contact">Contactez-nous</a> pour un menu sur mesure.
+        <a href={withBase("/contact")}>Contactez-nous</a> pour un menu sur mesure.
       </p>
     </div>
   </section>

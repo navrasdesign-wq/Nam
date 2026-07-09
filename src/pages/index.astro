@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { business } from "../data/business.ts";
+import { withBase } from "../utils/url.ts";
 
 const services = [
   {
@@ -26,8 +27,8 @@ const services = [
       <p class="hero-tagline">{business.tagline}</p>
       <p class="hero-desc">{business.description}</p>
       <div class="hero-actions">
-        <a href="/menu" class="btn">Découvrir la carte</a>
-        <a href="/contact" class="btn btn-outline">Demander un devis</a>
+        <a href={withBase("/menu")} class="btn">Découvrir la carte</a>
+        <a href={withBase("/contact")} class="btn btn-outline">Demander un devis</a>
       </div>
     </div>
   </section>
@@ -52,7 +53,7 @@ const services = [
     <div class="container cta-inner">
       <h2>Un événement à organiser&nbsp;?</h2>
       <p>Contactez-nous pour composer un menu thaï sur mesure.</p>
-      <a href="/contact" class="btn">Nous contacter</a>
+      <a href={withBase("/contact")} class="btn">Nous contacter</a>
     </div>
   </section>
 </BaseLayout>

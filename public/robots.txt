@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# Remplacer par l'URL de production réelle (doit correspondre à `site` dans astro.config.mjs)
-Sitemap: https://www.nam-thai-food.fr/sitemap-index.xml
+# URL du sitemap (GitHub Pages, projet). À adapter si un domaine perso est branché.
+Sitemap: https://navrasdesign-wq.github.io/Nam/sitemap-index.xml

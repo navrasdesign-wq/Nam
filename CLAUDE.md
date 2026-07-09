@@ -28,13 +28,17 @@ _Rédigé en français car le projet et son contenu sont francophones._
 
 ```
 .
-├── astro.config.mjs          # Config Astro : `site` (URL prod) + intégration sitemap
+├── .github/workflows/
+│   └── deploy.yml            # CI : build + déploiement GitHub Pages
+├── astro.config.mjs          # Config Astro : `site`, `base`, intégration sitemap
 ├── package.json              # Dépendances et scripts (npm)
 ├── tsconfig.json             # Config TypeScript (preset strict d'Astro)
 ├── public/                   # Servis tels quels : favicon.svg, robots.txt, (og-image.jpg à ajouter)
 ├── src/
 │   ├── data/
 │   │   └── business.ts       # ⚠️ SOURCE UNIQUE des infos entreprise (coordonnées, horaires…)
+│   ├── utils/
+│   │   └── url.ts            # withBase() : préfixe les liens/assets par le `base` du site
 │   ├── layouts/
 │   │   └── BaseLayout.astro  # <head> commun : SEO, Open Graph, JSON-LD, <ClientRouter />
 │   ├── components/
@@ -57,6 +61,34 @@ npm run dev       # Serveur de dev, rechargement à chaud → http://localhost:4
 npm run build     # Build de production dans ./dist (génère aussi le sitemap)
 npm run preview   # Prévisualiser le build de production
 ```
+
+## Déploiement (GitHub Pages)
+
+Le site est déployé sur **GitHub Pages** via `.github/workflows/deploy.yml`
+(action `withastro/action` → `actions/deploy-pages`). Comme c'est une *project
+page*, le site vit sous le sous-chemin **`/Nam/`**.
+
+- URL publique : `https://navrasdesign-wq.github.io/Nam/`
+- Prérequis (une fois) : dans **Settings → Pages**, choisir **Source = GitHub
+  Actions**.
+- Déclencheurs : push sur `main`, push sur la branche de travail (à retirer après
+  fusion), ou lancement manuel (`workflow_dispatch`).
+
+### ⚠️ Le sous-chemin `base` et `withBase()`
+`astro.config.mjs` définit `base: "/Nam"`. **Astro n'ajoute PAS automatiquement le
+`base` aux `href`/`src` en dur.** Tout lien interne ou chemin d'asset doit donc
+passer par `withBase()` (`src/utils/url.ts`) :
+
+```astro
+<a href={withBase("/menu")}>…</a>
+<link rel="icon" href={withBase("/favicon.svg")} />
+```
+
+Oublier `withBase` ⇒ liens/images cassés en production (mais OK en local à la
+racine). Si un domaine perso est branché plus tard : remettre `site` sur ce domaine
+et **supprimer `base`** (ou le mettre à `"/"`) dans `astro.config.mjs` — `withBase`
+devient alors neutre, rien d'autre à changer. Penser aussi à mettre à jour l'URL du
+sitemap dans `public/robots.txt`.
 
 ## Points importants pour contribuer
 
