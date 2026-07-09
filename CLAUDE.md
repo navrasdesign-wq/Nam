@@ -1,99 +1,118 @@
 # CLAUDE.md
 
-Guidance for AI assistants (Claude Code and others) working in this repository.
+Guide pour les assistants IA (Claude Code et autres) travaillant sur ce dépôt.
+_Rédigé en français car le projet et son contenu sont francophones._
 
-## Current state
+## Le projet
 
-This repository (`navrasdesign-wq/Nam`) is a **fresh, empty project**. As of the
-last update to this file, it contains only:
+**Nam Thaï Food** — site vitrine du traiteur thaï. Objectifs :
 
-- `README.md` — a placeholder with the project title (`# Nam`)
-- `CLAUDE.md` — this file
+- Présenter l'activité de traiteur (plats, formules, événements, contact/commande).
+- **Navigation fluide sans rechargement complet** de la page à chaque clic
+  (transitions côté client).
+- **Bon référencement** (SEO) : le site doit être trouvable sur les moteurs de
+  recherche, notamment en recherche locale.
 
-There is **no application code, build system, dependency manifest, test suite, or
-CI configuration yet**. Do not assume any language, framework, or tooling until it
-is actually added to the repo.
+### Pile technique
 
-> **Keep this file honest.** When real code lands, replace the sections below with
-> concrete details (see "Maintaining this file"). Until then, do not fabricate a
-> structure, commands, or conventions that don't exist in the tree.
+- **[Astro](https://astro.build/)** — framework retenu. Rendu statique (SSG) par
+  défaut : des pages HTML pré-générées, rapides et faciles à indexer.
+- **Navigation sans rechargement** via les **View Transitions** d'Astro
+  (`astro:transitions`). On ajoute `<ClientRouter />` (anciennement
+  `<ViewTransitions />`) dans le `<head>` du layout commun : Astro intercepte les
+  clics sur les liens internes et remplace le contenu sans recharger toute la page,
+  tout en gardant des URL réelles et indexables (pas une SPA opaque).
+- **JavaScript minimal** : privilégier le HTML/CSS statique. N'ajouter de
+  l'interactivité (îlots avec `client:*`) que là où c'est nécessaire, pour ne pas
+  alourdir les pages ni pénaliser le SEO.
 
-## Repository structure
+> Le dépôt part d'un état quasi vide. Au fur et à mesure que le code arrive,
+> remplacer les sections « à venir » par les détails réels. Ne pas inventer de
+> commandes ou de structure qui n'existent pas encore dans l'arborescence.
+
+## Structure cible du projet
+
+Arborescence Astro classique à mettre en place (adapter en la construisant) :
 
 ```
 .
-├── README.md    # Project title / placeholder
-└── CLAUDE.md    # This file
+├── astro.config.mjs        # Config Astro : site (URL de prod), intégrations (sitemap…)
+├── package.json            # Dépendances et scripts
+├── public/                 # Fichiers servis tels quels : favicon, images, robots.txt
+├── src/
+│   ├── layouts/
+│   │   └── BaseLayout.astro # <head> commun, SEO, <ClientRouter /> pour les View Transitions
+│   ├── components/         # Composants réutilisables (Header, Footer, Menu, Carte…)
+│   ├── pages/              # Une page = une route (index.astro, menu.astro, contact.astro…)
+│   └── styles/             # CSS global / variables de thème
+└── CLAUDE.md               # Ce fichier
 ```
 
-Update this tree as directories and files are added.
+Mettre à jour cette arborescence à mesure que les dossiers/fichiers sont créés.
 
-## Development workflow
+## SEO — exigences (priorité du projet)
 
-### Branching
+Le référencement est un objectif explicite. Pour chaque page :
 
-- The default branch is `main`.
-- Do **not** commit directly to `main`. Create a feature branch for each unit of
-  work and open a pull request against `main`.
-- When a session is assigned a specific working branch, develop and push only to
-  that branch.
+- **Balises `<title>` et `<meta name="description">`** uniques et descriptives,
+  gérées via des props du layout de base.
+- **HTML sémantique** : `<header>`, `<main>`, `<nav>`, `<footer>`, un seul `<h1>`
+  par page, hiérarchie de titres correcte, `alt` sur toutes les images.
+- **Open Graph / Twitter Cards** pour un partage propre sur les réseaux.
+- **Sitemap** : ajouter l'intégration [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/)
+  et renseigner `site` (l'URL de production) dans `astro.config.mjs` — sans quoi le
+  sitemap n'est pas généré.
+- **`robots.txt`** dans `public/` référençant le sitemap.
+- **Données structurées JSON-LD** de type `Restaurant` / `LocalBusiness` :
+  nom, adresse, zone de service, téléphone, horaires, cuisine (`servesCuisine: "Thai"`).
+  Essentiel pour le référencement local et les rich results Google.
+- **URL propres et stables**, une langue principale déclarée (`<html lang="fr">`).
+- Vérifier que les pages restent indexables : les View Transitions ne doivent pas
+  masquer le contenu — chaque page a bien son URL et son HTML complet.
 
-### Committing
+## Développement
 
-- Make small, focused commits with clear, descriptive messages written in the
-  imperative mood (e.g. "Add user auth", not "Added user auth").
-- Only commit or push when the task calls for it or the user asks.
+### Commandes
 
-### Pushing
+> À confirmer une fois `package.json` créé. Commandes Astro standard (npm ; adapter
+> si pnpm/yarn/bun est choisi) :
 
 ```bash
-git push -u origin <branch-name>
+npm install       # Installer les dépendances
+npm run dev       # Serveur de dev avec rechargement à chaud (http://localhost:4321)
+npm run build     # Build de production dans ./dist
+npm run preview   # Prévisualiser le build de production en local
 ```
 
-Retry transient network failures with exponential backoff (2s, 4s, 8s, 16s).
+Un nouveau projet peut être initialisé avec `npm create astro@latest`.
 
-### Pull requests
+### Conventions de code
 
-- Do **not** open a pull request unless the user explicitly asks for one.
-- If/when a PR template is added (`.github/pull_request_template.md` or
-  `.github/PULL_REQUEST_TEMPLATE/`), mirror its headings in the PR body.
-- If a PR for a working branch has already been merged, treat follow-up work as a
-  fresh change: restart the branch from the latest `main` rather than stacking new
-  commits on merged history.
+- Composants et layouts en `.astro` ; nommage **PascalCase** pour les fichiers de
+  composants (`Header.astro`), **kebab-case** pour les routes/pages.
+- Garder les pages statiques par défaut ; n'hydrater un composant (`client:load`,
+  `client:visible`…) que si une réelle interactivité l'exige.
+- Centraliser le `<head>` et le SEO dans le layout de base pour éviter la
+  duplication ; passer titre/description en props.
+- Contenu et libellés visibles **en français**.
+- Images optimisées (formats modernes, dimensions adaptées) ; utiliser le composant
+  `<Image />` d'Astro quand c'est pertinent.
 
-## Build, test, and run
+## Workflow Git
 
-_None yet — no build system or tests exist._
+- Branche par défaut : `main`. Pas de commit direct sur `main` — travailler sur une
+  branche de fonctionnalité et ouvrir une pull request.
+- Quand une session a une branche de travail assignée, ne pousser que sur elle :
+  ```bash
+  git push -u origin <nom-de-branche>
+  ```
+  Réessayer les échecs réseau avec backoff exponentiel (2s, 4s, 8s, 16s).
+- **Ne pas** ouvrir de pull request sans demande explicite de l'utilisateur.
+- Commits petits et ciblés, messages à l'impératif.
 
-Once tooling is added, document the canonical commands here so they can be run
-without guesswork, for example:
+## Maintenir ce fichier
 
-- **Install dependencies:** _TBD_
-- **Run the app:** _TBD_
-- **Run tests:** _TBD_
-- **Lint / format:** _TBD_
-- **Type-check:** _TBD_
-
-## Conventions
-
-Coding conventions will be established as the codebase grows. When adding new code:
-
-- Match the style, naming, and idioms of the surrounding code once it exists.
-- Prefer the smallest change that accomplishes the task.
-- Add or update tests alongside behavior changes once a test framework is in place.
-
-## Maintaining this file
-
-Treat CLAUDE.md as living documentation. Update it whenever the project's shape
-changes meaningfully — in particular when you:
-
-1. Introduce a language, framework, or package manager (record install/build/test
-   commands and the manifest location).
-2. Add a directory worth explaining (update the structure tree and describe its
-   role).
-3. Establish a convention future contributors should follow (naming, layout,
-   error handling, testing).
-4. Add CI, linting, formatting, or pre-commit tooling (record how to run it
-   locally).
-
-Remove any section above that becomes inaccurate rather than letting it drift.
+CLAUDE.md est une documentation vivante. Le mettre à jour dès que la forme du projet
+évolue : arrivée effective d'Astro et des scripts (`package.json`), nouvelles pages
+ou sections, intégrations SEO ajoutées (sitemap, JSON-LD), conventions établies.
+Supprimer toute section devenue inexacte plutôt que de la laisser dériver.
