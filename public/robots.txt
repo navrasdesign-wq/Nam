@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# URL du sitemap (GitHub Pages, projet). À adapter si un domaine perso est branché.
-Sitemap: https://navrasdesign-wq.github.io/Nam/sitemap-index.xml
