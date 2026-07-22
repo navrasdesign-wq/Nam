@@ -21,12 +21,25 @@ export type NewsResult = {
   error: string | null;
 };
 
+export function formatDate(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("fr-FR", {
+      dateStyle: "long",
+      timeStyle: "short",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Récupère les dépêches francophones les plus pertinentes.
- * Utilise les « top headlines » France (dépêches à la une, triées par
- * pertinence par NewsAPI). Fetch à chaque requête pour rester à jour.
+ * Récupère les dépêches francophones.
+ * Sans terme de recherche : les plus récentes parmi des domaines
+ * francophones majeurs. Avec un terme de recherche : filtré par sujet et
+ * trié par pertinence NewsAPI (le tri par pertinence n'a de sens qu'avec
+ * une requête textuelle).
  */
-export async function getTopFrenchNews(): Promise<NewsResult> {
+export async function getTopFrenchNews(query?: string): Promise<NewsResult> {
   const apiKey = process.env.NEWS_API_KEY;
 
   if (!apiKey) {
@@ -37,9 +50,24 @@ export async function getTopFrenchNews(): Promise<NewsResult> {
     };
   }
 
-  const url = new URL("https://newsapi.org/v2/top-headlines");
-  url.searchParams.set("country", "fr");
+  // NewsAPI ne renvoie aucun résultat pour top-headlines?country=fr (la
+  // liste de sources France est vide côté NewsAPI). On utilise donc
+  // /v2/everything filtré sur des domaines francophones majeurs.
+  const url = new URL("https://newsapi.org/v2/everything");
+  url.searchParams.set(
+    "domains",
+    "lemonde.fr,lefigaro.fr,franceinfo.fr,liberation.fr,lepoint.fr,ouest-france.fr,20minutes.fr,francetvinfo.fr",
+  );
+  url.searchParams.set("language", "fr");
   url.searchParams.set("pageSize", "30");
+
+  const trimmedQuery = query?.trim();
+  if (trimmedQuery) {
+    url.searchParams.set("q", trimmedQuery);
+    url.searchParams.set("sortBy", "relevancy");
+  } else {
+    url.searchParams.set("sortBy", "publishedAt");
+  }
 
   try {
     const res = await fetch(url, {
@@ -57,10 +85,15 @@ export async function getTopFrenchNews(): Promise<NewsResult> {
       };
     }
 
-    // On écarte les articles supprimés ou sans titre.
-    const articles = data.articles.filter(
-      (a) => a.title && a.title !== "[Removed]",
-    );
+    // On écarte les articles supprimés ou sans titre, et on déduplique par
+    // URL (NewsAPI renvoie parfois le même article plusieurs fois).
+    const seen = new Set<string>();
+    const articles = data.articles.filter((a) => {
+      if (!a.title || a.title === "[Removed]") return false;
+      if (seen.has(a.url)) return false;
+      seen.add(a.url);
+      return true;
+    });
 
     return { articles, error: null };
   } catch {

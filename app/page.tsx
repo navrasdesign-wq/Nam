@@ -1,23 +1,16 @@
-import { getTopFrenchNews, type Article } from "./lib/news";
+import Link from "next/link";
+import { getTopFrenchNews, formatDate, type Article } from "./lib/news";
+import { encodeArticle } from "./lib/article-codec";
+import { buildSuggestions } from "./lib/suggestions";
+import SearchBar from "./components/SearchBar";
 
 // Rendu dynamique : les dépêches sont récupérées à chaque requête (pas au build).
 export const dynamic = "force-dynamic";
 
-function formatDate(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat("fr-FR", {
-      dateStyle: "long",
-      timeStyle: "short",
-    }).format(new Date(iso));
-  } catch {
-    return "";
-  }
-}
-
 function ArticleCard({ article }: { article: Article }) {
   return (
     <article className="card">
-      <a href={article.url} target="_blank" rel="noopener noreferrer">
+      <Link href={`/article/${encodeArticle(article)}`}>
         {article.urlToImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -43,19 +36,32 @@ function ArticleCard({ article }: { article: Article }) {
             <p className="card-desc">{article.description}</p>
           )}
         </div>
-      </a>
+      </Link>
     </article>
   );
 }
 
-export default async function Home() {
-  const { articles, error } = await getTopFrenchNews();
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const { articles, error } = await getTopFrenchNews(q);
 
   return (
     <main className="page">
       <header className="hero">
         <h1>Dépêches francophones</h1>
-        <p>Les actualités à la une les plus pertinentes, mises à jour en direct.</p>
+        <p>
+          {q
+            ? `Résultats pour « ${q} », triés par pertinence.`
+            : "Les actualités les plus récentes, mises à jour en direct."}
+        </p>
+        <SearchBar
+          initialQuery={q ?? ""}
+          suggestions={buildSuggestions(articles)}
+        />
       </header>
 
       {error ? (
@@ -65,7 +71,11 @@ export default async function Home() {
         </div>
       ) : articles.length === 0 ? (
         <div className="notice">
-          <p>Aucune dépêche disponible pour le moment.</p>
+          <p>
+            {q
+              ? `Aucun résultat pour « ${q} ».`
+              : "Aucune dépêche disponible pour le moment."}
+          </p>
         </div>
       ) : (
         <section className="grid">
